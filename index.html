@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>My Daily Tasks</title>
+    <meta
+      name="description"
+      content="Organize your day, one task at a time. An interactive Sage Green and Ivory to-do list with automatic LocalStorage persistence."
+    />
+    <meta property="og:title" content="My Daily Tasks" />
+    <meta
+      property="og:description"
+      content="Organize your day, one task at a time. An interactive Sage Green and Ivory to-do list with automatic LocalStorage persistence."
+    />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,400&family=Plus+Jakarta+Sans:wght@600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="style.css" />
+    <script src="app.js" defer></script>
+  </head>
+  <body>
+    <!-- Website Header / Sage Green Navbar -->
+    <header class="site-header">
+      <div class="container header-inner">
+        <a href="#top" class="brand" aria-label="My Daily Tasks Home">
+          <span class="brand-icon" aria-hidden="true">
+            <svg
+              width="24"
+              height="24"
+              viewBox="0 0 24 24"
+              fill="none"
+              xmlns="http://www.w3.org/2000/svg"
+            >
+              <rect
+                x="3"
+                y="3"
+                width="18"
+                height="18"
+                rx="5"
+                stroke="currentColor"
+                stroke-width="2"
+              />
+              <path
+                d="M8 12.2L10.8 15L16.2 9.5"
+                stroke="currentColor"
+                stroke-width="2.2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+            </svg>
+          </span>
+          <span class="brand-text">
+            <span class="brand-title">My Daily Tasks</span>
+            <span class="brand-subtitle">Organize your day, one task at a time.</span>
+          </span>
+        </a>
+
+        <nav class="site-nav" aria-label="Primary navigation">
+          <a href="#summary" class="nav-link">Overview</a>
+          <a href="#add-task-section" class="nav-link">Add Task</a>
+          <a href="#tasks-section" class="nav-link">Task List</a>
+        </nav>
+      </div>
+    </header>
+
+    <!-- Main Application Content -->
+    <main id="top" class="main-content">
+      <div class="container">
+        <!-- Dashboard Summary Cards -->
+        <section id="summary" class="summary-section" aria-label="Task summary">
+          <div class="summary-grid">
+            <article class="summary-card">
+              <p class="summary-label">Total Tasks</p>
+              <p id="total-count" class="summary-value">0</p>
+              <p class="summary-meta">All tasks on your list</p>
+            </article>
+
+            <article class="summary-card">
+              <p class="summary-label">Active Tasks</p>
+              <p id="active-count" class="summary-value">0</p>
+              <p class="summary-meta">Pending completion</p>
+            </article>
+
+            <article class="summary-card">
+              <p class="summary-label">Completed Tasks</p>
+              <p id="completed-count" class="summary-value">0</p>
+              <p class="summary-meta">Marked as done</p>
+            </article>
+          </div>
+        </section>
+
+        <!-- Add Task Input Section -->
+        <section id="add-task-section" class="add-task-section" aria-label="Add a new task">
+          <form id="task-form" class="add-task-form" novalidate>
+            <label for="task-input" class="visually-hidden">What do you need to do today?</label>
+            <input
+              type="text"
+              id="task-input"
+              class="task-input"
+              placeholder="What do you need to do today?"
+              autocomplete="off"
+              maxlength="200"
+            />
+            <button type="submit" id="add-task-btn" class="btn btn-primary">
+              Add Task
+            </button>
+          </form>
+          <p id="form-feedback" class="form-feedback" role="status" aria-live="polite"></p>
+        </section>
+
+        <!-- Task Filters, Counter & Clear Completed Toolbar -->
+        <section id="tasks-section" class="tasks-section" aria-label="Task management">
+          <div class="toolbar">
+            <div class="filter-group" role="group" aria-label="Filter tasks by status">
+              <button
+                type="button"
+                class="filter-btn active"
+                data-filter="all"
+                aria-pressed="true"
+              >
+                All
+              </button>
+              <button
+                type="button"
+                class="filter-btn"
+                data-filter="active"
+                aria-pressed="false"
+              >
+                Active
+              </button>
+              <button
+                type="button"
+                class="filter-btn"
+                data-filter="done"
+                aria-pressed="false"
+              >
+                Done
+              </button>
+            </div>
+
+            <div class="toolbar-meta">
+              <p id="task-counter" class="task-counter" aria-live="polite">
+                0 tasks remaining
+              </p>
+              <button
+                type="button"
+                id="clear-completed-btn"
+                class="btn btn-clear"
+              >
+                Clear Completed
+              </button>
+            </div>
+          </div>
+
+          <!-- Task List Container (Event Delegation Target) -->
+          <ul id="task-list" class="task-list" aria-label="Your tasks"></ul>
+
+          <!-- Empty State Display -->
+          <div id="empty-state" class="empty-state" hidden>
+            <div class="empty-illustration" aria-hidden="true">
+              <svg
+                width="64"
+                height="64"
+                viewBox="0 0 64 64"
+                fill="none"
+                xmlns="http://www.w3.org/2000/svg"
+              >
+                <rect
+                  x="12"
+                  y="10"
+                  width="40"
+                  height="46"
+                  rx="8"
+                  fill="#FFFFFF"
+                  stroke="#D9CBB5"
+                  stroke-width="2"
+                />
+                <rect
+                  x="23"
+                  y="6"
+                  width="18"
+                  height="8"
+                  rx="4"
+                  fill="#F5F3E9"
+                  stroke="#A8B9A5"
+                  stroke-width="2"
+                />
+                <path
+                  d="M21 25L24.5 28.5L31 22"
+                  stroke="#78917B"
+                  stroke-width="2.2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                />
+                <line
+                  x1="35"
+                  y1="25.5"
+                  x2="44"
+                  y2="25.5"
+                  stroke="#D9CBB5"
+                  stroke-width="2.2"
+                  stroke-linecap="round"
+                />
+                <circle cx="25" cy="36" r="3" stroke="#A8B9A5" stroke-width="2" />
+                <line
+                  x1="35"
+                  y1="36"
+                  x2="44"
+                  y2="36"
+                  stroke="#D9CBB5"
+                  stroke-width="2.2"
+                  stroke-linecap="round"
+                />
+                <circle cx="25" cy="45" r="3" stroke="#A8B9A5" stroke-width="2" />
+                <line
+                  x1="35"
+                  y1="45"
+                  x2="41"
+                  y2="45"
+                  stroke="#D9CBB5"
+                  stroke-width="2.2"
+                  stroke-linecap="round"
+                />
+              </svg>
+            </div>
+            <h2 id="empty-title" class="empty-title">No tasks yet!</h2>
+            <p id="empty-description" class="empty-description">
+              Start organizing your day by adding your first task.
+            </p>
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <!-- Quiet Footer -->
+    <footer class="site-footer">
+      <div class="container footer-inner">
+        <p>My Daily Tasks &middot; Saved automatically in your browser</p>
+      </div>
+    </footer>
+  </body>
+</html>
